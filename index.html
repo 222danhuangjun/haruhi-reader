@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f6f3ec" />
+  <title>凉宫春日小说阅读工作台 · SOS 团文学部</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --bg-elevated: #fdfbf7;
+      --bg-subtle: #eee9de;
+      --text: #1f1d1a;
+      --text-muted: #696259;
+      --text-faint: #988f82;
+      --border: #e3dccf;
+      --border-strong: #cfc6b6;
+      --accent: #b83b3b;
+      --accent-hover: #9c2e2e;
+      --accent-soft: rgba(184, 59, 59, 0.1);
+      --rose: #c74b68;
+      --rose-soft: rgba(199, 75, 104, 0.11);
+      --gold: #b8842a;
+      --gold-soft: rgba(184, 132, 42, 0.13);
+      --green: #2e7d5b;
+      --green-soft: rgba(46, 125, 91, 0.12);
+      --blue: #2f5d8a;
+      --blue-soft: rgba(47, 93, 138, 0.11);
+      --shadow-sm: 0 2px 8px rgba(31, 29, 26, 0.05);
+      --shadow-md: 0 10px 30px rgba(31, 29, 26, 0.09);
+      --shadow-lg: 0 20px 50px rgba(31, 29, 26, 0.16);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(253, 251, 247, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+      box-shadow: 0 4px 12px rgba(184, 59, 59, 0.25); flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .nav-tabs { display: flex; background: var(--bg-subtle); padding: 4px; border-radius: 12px; gap: 3px; overflow-x: auto; max-width: 100%; }
+    .nav-tab { padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .nav-tab.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow-sm); }
+    .nav-tab.cp-tab.active { color: var(--rose); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(184, 59, 59, 0.22); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-ghost { color: var(--text-muted); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+
+    .main { max-width: 1220px; margin: 0 auto; padding: 18px 16px 68px; }
+    .card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+
+    .hero-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .hero-card { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .hero-eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .hero-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.35; margin-top: 4px; }
+    .hero-snippet {
+      margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--accent);
+      background: var(--bg); border-radius: 0 8px 8px 0; font-size: 12.8px; color: var(--text-muted); line-height: 1.55;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .stats-card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 800; }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .overall-progress-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; }
+    .overall-progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+
+    .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .search-box { position: relative; flex: 1; min-width: 220px; }
+    .search-box input {
+      width: 100%; padding: 9px 12px 9px 34px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated); font-size: 13.5px; outline: none;
+    }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 13px; }
+    .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .pill {
+      padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      color: var(--text-muted); background: var(--bg-elevated); border: 1px solid var(--border);
+    }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
+    .book-card {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .book-card.is-reading { border-top: 3px solid var(--accent); }
+    .book-card.is-done { border-top: 3px solid var(--green); }
+
+    .book-top { display: flex; align-items: flex-start; gap: 12px; }
+    .book-spine {
+      width: 52px; height: 74px; border-radius: 8px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; font-family: var(--font-serif); font-weight: 700;
+      box-shadow: inset -4px 0 0 rgba(0,0,0,0.14), 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .book-spine .vol-num { font-size: 10px; opacity: 0.9; font-family: var(--font-sans); }
+    .book-spine .vol-char { font-size: 21px; line-height: 1.15; }
+
+    .book-meta { flex: 1; min-width: 0; }
+    .book-title { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+    .book-jp { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--bg-subtle); color: var(--text-muted); }
+    .tag-imported { background: var(--green-soft); color: var(--green); }
+    .tag-latest { background: var(--accent-soft); color: var(--accent); }
+    .tag-status-reading { background: var(--gold-soft); color: var(--gold); }
+    .tag-status-done { background: var(--green-soft); color: var(--green); }
+
+    .book-summary { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .where-left-box { font-size: 12px; background: var(--bg); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; color: var(--text-muted); line-height: 1.45; }
+    .where-left-box strong { color: var(--accent); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-muted); }
+    .progress-bar { flex: 1; height: 6px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .progress-fill.done { background: var(--green); }
+
+    .book-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border); }
+
+    /* CP Sanctuary */
+    .cp-hero {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(125deg, #2d1f24 0%, #612938 60%, #993e50 100%);
+      color: #fff; padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow-md);
+    }
+    .moments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .moment-card {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md);
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
+    }
+    .moment-banner {
+      padding: 16px 18px; color: #fff; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .moment-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .moment-quote {
+      font-family: var(--font-serif); font-size: 13.5px; color: var(--text);
+      background: var(--bg); border-left: 3px solid var(--rose); padding: 8px 11px; border-radius: 0 8px 8px 0; line-height: 1.6;
+    }
+    .moment-desc { font-size: 12.6px; color: var(--text-muted); line-height: 1.55; }
+    .moment-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--border); }
+
+    /* Tracker & Timeline */
+    .tracker-section { margin-bottom: 20px; }
+    .tracker-section h2 { font-size: 16.5px; font-weight: 700; margin-bottom: 10px; }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+    .roadmap-tile {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px; text-align: left; display: flex; flex-direction: column; gap: 5px;
+    }
+    .roadmap-tile.done { border-color: rgba(46, 125, 91, 0.45); background: rgba(46, 125, 91, 0.05); }
+    .roadmap-tile.reading { border-color: rgba(184, 59, 59, 0.55); background: rgba(184, 59, 59, 0.04); }
+    .recent-list { display: flex; flex-direction: column; gap: 10px; }
+    .recent-row {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    .timeline-list { position: relative; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .timeline-list::before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; width: 2px; background: var(--border-strong); }
+    .timeline-item {
+      position: relative; background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .timeline-item::before {
+      content: ""; position: absolute; left: -21px; top: 20px; width: 11px; height: 11px;
+      border-radius: 50%; background: var(--bg-elevated); border: 3px solid var(--accent);
+    }
+    .timeline-item.done::before { background: var(--green); border-color: var(--green); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 18, 16, 0.52); backdrop-filter: blur(4px);
+      z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 22px;
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .close-btn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; color: var(--text-muted); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 13.5px; outline: none;
+    }
+    .field textarea { min-height: 110px; resize: vertical; }
+
+    /* Reader */
+    .reader-view {
+      position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+      background: var(--r-bg, #f3ead8); color: var(--r-text, #2e2418);
+    }
+    .reader-view.open { display: flex; }
+    .reader-view[data-theme="paper"]  { --r-bg:#faf8f4; --r-surface:#f2eee6; --r-text:#221f1b; --r-muted:#6e675e; --r-border:#e5dfd3; }
+    .reader-view[data-theme="sepia"]  { --r-bg:#f3ead8; --r-surface:#e9dec8; --r-text:#2e2418; --r-muted:#766651; --r-border:#dfd1b6; }
+    .reader-view[data-theme="matcha"] { --r-bg:#e7efe6; --r-surface:#dbe6da; --r-text:#1f2b21; --r-muted:#586c5b; --r-border:#ccd9cb; }
+    .reader-view[data-theme="night"]  { --r-bg:#16171a; --r-surface:#202227; --r-text:#cfcac0; --r-muted:#8a867e; --r-border:#2c2f36; }
+
+    .reader-topbar {
+      height: 52px; padding: 0 12px; border-bottom: 1px solid var(--r-border); background: var(--r-bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .reader-title-wrap { min-width: 0; flex: 1; text-align: center; }
+    .reader-book-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-chapter-name { font-size: 11px; color: var(--r-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--r-text); }
+    .reader-btn:hover { background: var(--r-surface); }
+
+    .reader-progress-line { height: 3px; background: var(--r-border); width: 100%; flex-shrink: 0; }
+    .reader-progress-inner { height: 100%; background: var(--accent); width: 0%; }
+
+    .reader-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 28px 18px 88px; }
+    .reader-article {
+      margin: 0 auto; max-width: var(--r-width, 720px);
+      font-family: var(--r-font, var(--font-serif)); font-size: var(--r-size, 18px);
+      line-height: var(--r-lh, 1.88); letter-spacing: 0.02em;
+    }
+    .reader-article h1 { font-size: 1.4em; line-height: 1.4; margin-bottom: 1.25em; padding-bottom: 0.5em; border-bottom: 1px solid var(--r-border); font-weight: 700; }
+    .reader-article p { margin-bottom: 1em; text-indent: var(--r-indent, 2em); text-align: justify; word-break: break-word; }
+    .reader-article p.highlight-target { background: rgba(199, 75, 104, 0.14); border-radius: 8px; padding: 6px 8px; margin-left: -8px; margin-right: -8px; }
+
+    .resume-marker {
+      display: flex; align-items: center; gap: 10px; margin: 16px 0;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700; color: var(--accent); text-indent: 0 !important;
+    }
+    .resume-marker::before, .resume-marker::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: 0.35; }
+
+    .reader-chapter-nav {
+      max-width: var(--r-width, 720px); margin: 44px auto 0; padding-top: 20px; border-top: 1px solid var(--r-border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .reader-nav-btn { padding: 10px 16px; border-radius: 10px; background: var(--r-surface); color: var(--r-text); font-size: 13px; font-weight: 600; border: 1px solid var(--r-border); }
+    .reader-nav-btn:disabled { opacity: 0.4; }
+
+    .reader-drawer {
+      position: fixed; top: 55px; bottom: 0; width: 310px; max-width: 86vw;
+      background: var(--r-bg); border-right: 1px solid var(--r-border); box-shadow: var(--shadow-lg);
+      z-index: 120; display: flex; flex-direction: column; transform: translateX(-105%); transition: transform 0.22s ease;
+    }
+    .reader-drawer.right { left: auto; right: 0; border-right: none; border-left: 1px solid var(--r-border); transform: translateX(105%); }
+    .reader-drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 13px 15px; border-bottom: 1px solid var(--r-border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 12px; }
+    .toc-item { width: 100%; text-align: left; padding: 10px 11px; border-radius: 8px; font-size: 13px; color: var(--r-text); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+    .setting-group { margin-bottom: 16px; }
+    .setting-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--r-muted); margin-bottom: 7px; }
+    .theme-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .swatch { padding: 9px 4px; border-radius: 9px; font-size: 11.5px; font-weight: 600; border: 2px solid transparent; text-align: center; }
+    .swatch.active { border-color: var(--accent); }
+    .seg-control { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--r-surface); padding: 4px; border-radius: 10px; }
+    .seg-btn { padding: 7px 5px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--r-muted); }
+    .seg-btn.active { background: var(--r-bg); color: var(--r-text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1f1d1a; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">SOS</div>
+        <div>
+          <div class="brand-title">凉宫春日阅读工作台</div>
+          <div class="brand-sub">手机/电脑通用 · 本地导入离线阅读</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="library">书架</button>
+        <button class="nav-tab cp-tab" data-view="cp">💖 虚凉糖点</button>
+        <button class="nav-tab" data-view="progress">看到哪儿了</button>
+        <button class="nav-tab" data-view="timeline">时间线</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btn-backup">备份</button>
+        <button class="btn btn-primary btn-sm" id="btn-import-top">+ 导入电子书</button>
+        <input type="file" id="global-file-input" accept=".txt,.epub,.docx,.md" multiple class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero-grid">
+      <div class="card hero-card">
+        <div>
+          <span class="hero-eyebrow" id="hero-eyebrow">● 手机/电脑随时打开</span>
+          <h1 class="hero-title" id="hero-title">导入你的本地 TXT / EPUB / DOCX，离线舒适阅读</h1>
+          <div class="hero-snippet" id="hero-snippet">
+            本页面为纯净开源阅读器（不含版权正文）。点右上角「+ 导入电子书」把手机/电脑里的凉宫春日电子书导入，正文仅存在你当前设备的浏览器里，之后断网也能随时续读。
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-hero-primary">+ 导入本地电子书</button>
+          <button class="btn btn-rose" id="btn-hero-cp">💖 虚凉糖点馆</button>
+        </div>
+      </div>
+
+      <div class="card stats-card">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="stat-imported">0</div><div class="stat-label">本机已导入</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-reading" style="color:var(--accent);">0</div><div class="stat-label">正在阅读</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-done" style="color:var(--green);">0</div><div class="stat-label">已读完</div></div>
+        </div>
+        <div class="overall-progress-box">
+          <div class="overall-progress-head"><span>全系列阅读总进度</span><span id="overall-pct-label">0%（0 / 22）</span></div>
+          <div class="progress-bar" style="height:8px;"><div class="progress-fill" id="overall-progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: LIBRARY -->
+    <section id="view-library">
+      <div class="controls-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="搜索卷名、短篇名..." />
+        </div>
+        <div class="filter-group">
+          <button class="pill active" data-cat="all">全部</button>
+          <button class="pill" data-cat="main">正篇 13 卷</button>
+          <button class="pill" data-cat="extra">秘话/设定</button>
+          <button class="pill" data-cat="short">短篇 (7)</button>
+          <select id="sort-select" class="pill"><option value="pub">出版顺序</option><option value="chrono">时间线</option><option value="recent">最近阅读</option></select>
+        </div>
+      </div>
+      <div class="books-grid" id="books-grid"></div>
+    </section>
+
+    <!-- VIEW 2: CP SANCTUARY -->
+    <section id="view-cp" class="hidden">
+      <div class="cp-hero">
+        <div style="font-size:11.5px;font-weight:700;letter-spacing:0.08em;opacity:0.85;">KYON × HARUHI · 虚凉名场面收藏馆</div>
+        <h2 style="font-family:var(--font-serif);font-size:22px;line-height:1.35;margin-top:6px;">“不管世界被改写多少次，我都想留在有凉宫春日的日常里。”</h2>
+        <p style="font-size:13px;opacity:0.9;margin-top:8px;">收录 10 大经典虚凉发糖名场面与 B 站视频直达入口；导入对应卷的本地电子书后，可直接一键跳转到原著精确段落！</p>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-rose btn-sm" id="btn-add-custom-sugar">+ 收藏糖点/视频</button>
+          <a class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#fff;" href="https://search.bilibili.com/all?keyword=%E8%99%9A%E5%87%89+%E7%B3%96%E7%82%B9+MAD" target="_blank" rel="noopener">▶ B 站虚凉高甜合集</a>
+        </div>
+      </div>
+      <div class="moments-grid" id="moments-grid"></div>
+    </section>
+
+    <!-- VIEW 3: PROGRESS -->
+    <section id="view-progress" class="hidden">
+      <div class="tracker-section">
+        <h2>📍 最近阅读记录</h2>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
+      <div class="tracker-section">
+        <h2>🗺️ 全 22 部阅读进度地图</h2>
+        <div class="roadmap-grid" id="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TIMELINE -->
+    <section id="view-timeline" class="hidden">
+      <div class="timeline-list" id="timeline-list"></div>
+    </section>
+  </main>
+
+  <!-- Add Custom Sugar Modal -->
+  <div class="modal-backdrop" id="sugar-modal">
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">收藏虚凉糖点 / B 站视频</div><button class="close-btn" data-close="sugar-modal">✕</button></div>
+      <div class="field"><label>标题 *</label><input id="sm-title" placeholder="例如：B站超甜虚凉剪辑" /></div>
+      <div class="field"><label>台词或备注</label><textarea id="sm-quote" placeholder="写下心动片段..."></textarea></div>
+      <div class="field"><label>视频链接（B 站 / YouTube，可选）</label><input id="sm-video" placeholder="https://www.bilibili.com/video/BV..." /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-secondary" data-close="sugar-modal">取消</button>
+        <button class="btn btn-rose" id="btn-save-sugar">保存收藏</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-backdrop" id="backup-modal">
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">阅读进度与收藏备份</div><button class="close-btn" data-close="backup-modal">✕</button></div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">可在电脑与手机之间导出/导入 JSON，同步你的“看到哪儿了”进度、已读标记与书签。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btn-export-json">导出进度 JSON</button>
+        <button class="btn btn-secondary" id="btn-import-json">恢复进度 JSON</button>
+        <input type="file" id="json-file-input" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Reader -->
+  <div class="reader-view" id="reader-view" data-theme="sepia">
+    <div class="reader-topbar">
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button class="reader-btn" id="r-btn-back">←</button>
+        <button class="reader-btn" id="r-btn-toc">☰ 目录</button>
+      </div>
+      <div class="reader-title-wrap">
+        <div class="reader-book-name" id="r-book-name"></div>
+        <div class="reader-chapter-name" id="r-chapter-name"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button class="reader-btn" id="r-btn-mark-done">✓</button>
+        <button class="reader-btn" id="r-btn-bookmark">🔖</button>
+        <button class="reader-btn" id="r-btn-settings">Aa</button>
+      </div>
+    </div>
+    <div class="reader-progress-line"><div class="reader-progress-inner" id="r-progress-inner"></div></div>
+    <div class="reader-body" id="r-body">
+      <article class="reader-article" id="r-article"></article>
+      <div class="reader-chapter-nav">
+        <button class="reader-nav-btn" id="r-prev-ch">← 上一章</button>
+        <span style="font-size:12px;color:var(--r-muted);" id="r-ch-counter">1 / 1</span>
+        <button class="reader-nav-btn" id="r-next-ch">下一章 →</button>
+      </div>
+    </div>
+
+    <aside class="reader-drawer" id="drawer-toc">
+      <div class="drawer-header"><span>章节目录</span><button class="reader-btn" id="close-toc">✕</button></div>
+      <div class="drawer-body" id="toc-list"></div>
+    </aside>
+
+    <aside class="reader-drawer right" id="drawer-bookmarks">
+      <div class="drawer-header"><span>本书书签</span><button class="reader-btn" id="close-bookmarks">✕</button></div>
+      <div style="padding:10px;"><button class="btn btn-primary btn-sm" style="width:100%;" id="btn-add-bookmark">+ 记录当前位置</button></div>
+      <div class="drawer-body" id="bookmarks-list"></div>
+    </aside>
+
+    <aside class="reader-drawer right" id="drawer-settings">
+      <div class="drawer-header"><span>阅读排版设置</span><button class="reader-btn" id="close-settings">✕</button></div>
+      <div class="drawer-body">
+        <div class="setting-group">
+          <div class="setting-label"><span>护眼主题</span></div>
+          <div class="theme-swatches">
+            <button class="swatch" data-set-theme="paper" style="background:#faf8f4;color:#221f1b;">纸张白</button>
+            <button class="swatch" data-set-theme="sepia" style="background:#f3ead8;color:#2e2418;">羊皮纸</button>
+            <button class="swatch" data-set-theme="matcha" style="background:#e7efe6;color:#1f2b21;">护眼绿</button>
+            <button class="swatch" data-set-theme="night" style="background:#16171a;color:#cfcac0;">深夜黑</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span>字体</span></div>
+          <div class="seg-control">
+            <button class="seg-btn" data-set-font="serif">宋体</button>
+            <button class="seg-btn" data-set-font="sans">黑体</button>
+            <button class="seg-btn" data-set-font="kai">楷体</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span>字号</span><span id="val-size">18px</span></div>
+          <input type="range" id="range-size" min="15" max="26" step="1" value="18" />
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span>行距</span><span id="val-lh">1.88</span></div>
+          <input type="range" id="range-lh" min="1.5" max="2.3" step="0.05" value="1.88" />
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span>首行缩进</span></div>
+          <div class="seg-control" style="grid-template-columns:1fr 1fr;">
+            <button class="seg-btn" data-set-indent="2em">开启</button>
+            <button class="seg-btn" data-set-indent="0">顶格</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATALOG = [
+      { id: "vol-01", cat: "main", vol: 1, chronoOrder: 2, char: "忧", color: "#b83b3b", title: "凉宫春日的忧郁", jp: "涼宮ハルヒの憂鬱", year: "2003", type: "正篇长篇", era: "高一 · 4～5月", keywords: ["忧郁", "憂鬱", "(01)"], summary: "SOS 团成立与封闭空间之吻。" },
+      { id: "vol-02", cat: "main", vol: 2, chronoOrder: 4, char: "叹", color: "#c4622d", title: "凉宫春日的叹息", jp: "涼宮ハルヒの溜息", year: "2003", type: "正篇长篇", era: "高一 · 10～11月", keywords: ["叹息", "溜息", "(02)"], summary: "文化祭电影拍摄与现实改写危机。" },
+      { id: "vol-03", cat: "main", vol: 3, chronoOrder: 3, char: "烦", color: "#3d6b8e", title: "凉宫春日的烦闷", jp: "涼宮ハルヒの退屈", year: "2003", type: "正篇短篇集", era: "高一 · 6～8月", keywords: ["烦闷", "退屈", "竹叶狂想曲", "(03)"], summary: "草地棒球、竹叶狂想曲、神秘讯号与孤岛症候群。" },
+      { id: "vol-04", cat: "main", vol: 4, chronoOrder: 7, char: "消", color: "#2b4560", title: "凉宫春日的消失", jp: "涼宮ハルヒの消失", year: "2004", type: "正篇长篇", era: "高一 · 12月", keywords: ["消失", "(04)"], summary: "系列巅峰！长发春日相认与医院睡袋陪睡。" },
+      { id: "vol-05", cat: "main", vol: 5, chronoOrder: 5, char: "暴", color: "#2e7d5b", title: "凉宫春日的暴走", jp: "涼宮ハルヒの暴走", year: "2004", type: "正篇短篇集", era: "高一 · 8/11/12月", keywords: ["暴走", "漫无止境的八月", "(05)"], summary: "漫无止境的八月、射手座之日与雪山症候群。" },
+      { id: "vol-06", cat: "main", vol: 6, chronoOrder: 6, char: "动", color: "#a1587d", title: "凉宫春日的动摇", jp: "涼宮ハルヒの動揺", year: "2005", type: "正篇短篇集", era: "高一 · 11～2月", keywords: ["动摇", "動揺", "(06)"], summary: "Live Alive、朝比奈实玖瑠的冒险等五篇短篇。" },
+      { id: "vol-07", cat: "main", vol: 7, chronoOrder: 8, char: "阴", color: "#5d4b7a", title: "凉宫春日的阴谋", jp: "涼宮ハルヒの陰謀", year: "2005", type: "正篇长篇", era: "高一 · 2月", keywords: ["阴谋", "陰謀", "(07)"], summary: "时空穿越解谜与未来人派系博弈。" },
+      { id: "vol-08", cat: "main", vol: 8, chronoOrder: 9, char: "愤", color: "#8c5a2b", title: "凉宫春日的愤慨", jp: "涼宮ハルヒの憤慨", year: "2006", type: "正篇中篇集", era: "高一 · 2～3月", keywords: ["愤慨", "憤慨", "(08)"], summary: "总编辑勇往直前！与漫步阴影。" },
+      { id: "vol-09", cat: "main", vol: 9, chronoOrder: 10, char: "分", color: "#3b596a", title: "凉宫春日的分裂", jp: "涼宮ハルヒの分裂", year: "2007", type: "正篇长篇", era: "高二 · 4月", keywords: ["分裂", "(09)"], summary: "α 与 β 双线平行世界展开。" },
+      { id: "vol-10", cat: "main", vol: 10, chronoOrder: 11, char: "惊", color: "#8f2d38", title: "凉宫春日的惊愕（前集）", jp: "涼宮ハルヒの驚愕（前）", year: "2011", type: "正篇长篇", era: "高二 · 4月", keywords: ["惊愕前", "驚愕 (前", "(10)"], summary: "双线并行高潮上半部。" },
+      { id: "vol-11", cat: "main", vol: 11, chronoOrder: 12, char: "愕", color: "#6e1f28", title: "凉宫春日的惊愕（后集）", jp: "涼宮ハルヒの驚愕（後）", year: "2011", type: "正篇长篇", era: "高二 · 4月", keywords: ["惊愕后", "驚愕 (後", "(11)"], summary: "分裂篇震撼收束与未来大学生春日微笑！" },
+      { id: "vol-12", cat: "main", vol: 12, chronoOrder: 13, char: "直", color: "#2c6b74", title: "凉宫春日的直觉", jp: "涼宮ハルヒの直観", year: "2020", type: "正篇短篇集", era: "高一冬/高二春", keywords: ["直觉", "直覺"], summary: "无厘头数字、七大不可思议延长赛、鹤屋学姐的挑战。" },
+      { id: "vol-13", cat: "main", vol: 13, chronoOrder: 15, char: "剧", color: "#a63a50", title: "凉宫春日的剧场", jp: "涼宮ハルヒの劇場", year: "2024", type: "正篇长篇", era: "高二 · 最新篇", latest: true, keywords: ["剧场", "劇場", "(13)"], summary: "最新第 13 卷！多重异世界剧场大冒险。" },
+      { id: "extra-mihua", cat: "extra", vol: 14, chronoOrder: 16, char: "秘", color: "#6d597a", title: "凉宫春日的秘话", jp: "官方特辑", year: "特辑", type: "官方秘话", era: "番外", keywords: ["秘话", "秘話"], summary: "官方特典与幕后秘话。" },
+      { id: "extra-fanbook", cat: "extra", vol: 15, chronoOrder: 17, char: "观", color: "#4a5568", title: "OFFICIAL FANBOOK 凉宫春日的观测", jp: "官方设定集", year: "2011", type: "设定集", era: "资料集", keywords: ["观测", "FANBOOK"], summary: "人物档案、访谈与时间线考据。" },
+      { id: "short-rainy-day", cat: "short", vol: 16, chronoOrder: 1, char: "雨", color: "#3b6978", title: "Rainy Day", jp: "惊愕初版特典", year: "2011", type: "官方短篇", era: "国中前史", keywords: ["Rainy Day"], summary: "国中时期阿虚与佐佐木的雨天回忆。" },
+      { id: "short-overtime", cat: "short", vol: 17, chronoOrder: 13.2, char: "七", color: "#2d6a4f", title: "七大不可思议 OVERTIME", jp: "官方短篇", year: "2018", type: "官方短篇", era: "高二 · 5月", keywords: ["OVERTIME", "七大不可思议"], summary: "古泉神助攻“小春”昵称回。" },
+      { id: "short-shumiji", cat: "short", vol: 18, chronoOrder: 8.5, char: "数", color: "#7f5539", title: "数谜记（春日百花刊载短篇）", jp: "官方短篇", year: "2013", type: "官方短篇", era: "高一 · 新年", keywords: ["数谜记"], summary: "新年参拜短篇。" },
+      { id: "short-yusha", cat: "short", vol: 19, chronoOrder: 14.5, char: "勇", color: "#9b2226", title: "凉宫春日剧场——勇者春日", jp: "官方短篇", year: "刊载", type: "官方短篇", era: "剧场前身", keywords: ["勇者春日"], summary: "《剧场》的起点短篇。" },
+      { id: "short-huili", cat: "short", vol: 20, chronoOrder: 14, char: "礼", color: "#bc4749", title: "凉宫春日的回礼", jp: "官方新短篇", year: "新短篇", type: "官方短篇", era: "日常", keywords: ["回礼"], summary: "致敬《小凉宫春日的忧郁》完结的温情短篇。" },
+      { id: "short-round-trip", cat: "short", vol: 21, chronoOrder: 18, char: "旅", color: "#3d5a80", title: "Round-Trip", jp: "Sneaker 25周年", year: "2013", type: "谷川流短篇", era: "25周年", keywords: ["Round-Trip"], summary: "谷川流 Sneaker 文库 25 周年纪念短篇。" },
+      { id: "short-shogi", cat: "short", vol: 22, chronoOrder: 19, char: "将", color: "#5c677d", title: "凉宫春日的一手损换角（相乐总）", jp: "官方致敬短篇", year: "2018", type: "致敬短篇", era: "Legend", keywords: ["一手损换角"], summary: "相乐总执笔的官方致敬短篇。" }
+    ];
+
+    const KYON_HARUHI_MOMENTS = [
+      { id: "cp-kiss", title: "封闭空间的「睡美人之吻」", bg: "linear-gradient(135deg,#8f2d38,#c74b68)", source: "《忧郁》第七章 · 动画第 6 集", bookId: "vol-01", quote: "「说真的，我很喜欢你绑马尾的样子。」……强行吻上她的嘴。", desc: "为了把春日从崩坏的封闭空间带回现实，阿虚说出真心话并吻醒春日。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5+%E9%98%BF%E8%99%9A+%E6%8E%A5%E5%90%BB" },
+      { id: "cp-ponytail", title: "偷偷扎起单马尾被发现", bg: "linear-gradient(135deg,#9b3b4a,#d46a6a)", source: "《忧郁》第七章结尾", bookId: "vol-01", quote: "「你很适合绑马尾呢！」", desc: "嘴上傲娇的春日悄悄把阿虚说喜欢马尾的话记在心里，第二天偷偷扎了单马尾来学校。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5+%E5%8D%95%E9%A9%AC%E5%B0%BE+%E9%98%BF%E8%99%9A" },
+      { id: "cp-rain", title: "下雨天等他、盖外套 & 偷看睡脸", bg: "linear-gradient(135deg,#2f5d8a,#5080a8)", source: "动画《Someday in the Rain》&《叹息》", bookId: "vol-02", quote: "下雨天在部室等他醒来、披上外套，放学路上两人共撑一把伞。", desc: "谷川流亲自执笔脚本的动画神回《雨中的某一天》，双向暗恋氛围拉满。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5+Someday+in+the+Rain+%E4%B8%8B%E9%9B%A8" },
+      { id: "cp-reunion", title: "「约翰·史密斯」——消失世界里的宿命相认", bg: "linear-gradient(135deg,#2b4560,#486b8f)", source: "《消失》第三章 · 剧场版", bookId: "vol-04", quote: "「就是你吗？你就是那个约翰？在东中帮我的那个奇怪的高中生……」", desc: "长发春日与阿虚在平行世界仅凭一个代号跨越时空重新相认。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5%E7%9A%84%E6%B6%88%E5%A4%B1+%E7%BA%A6%E7%BF%B0%E5%8F%B2%E5%AF%86%E6%96%AF" },
+      { id: "cp-hospital", title: "医院病床边的睡袋陪睡 & 指尖轻碰睡脸", bg: "linear-gradient(135deg,#7a364b,#b85069)", source: "《消失》第六章 · 剧场版结尾", bookId: "vol-04", quote: "「凉宫同学一直在这里。从三天前就一直在这里。」", desc: "阿虚昏迷的三天里春日带着睡袋守在地板上一步不离，醒来后阿虚用指尖轻轻戳她的睡脸。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5%E7%9A%84%E6%B6%88%E5%A4%B1+%E5%8C%BB%E9%99%A2+%E7%9D%A1%E8%A2%8B" },
+      { id: "cp-future", title: "未来的大学生春日——跨越时空的甜美微笑", bg: "linear-gradient(135deg,#6e1f28,#a33b47)", source: "《惊愕（后集）》最终章 & 尾声", bookId: "vol-11", quote: "假如几年以后我超越时空出现在未来的你面前，可别忘了送我一个当时见到的甜美微笑啊。", desc: "官方亲自盖章：未来的阿虚和春日考上了同一所大学！", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5%E7%9A%84%E6%83%8A%E6%84%95+%E5%A4%A7%E5%AD%A6%E7%94%9F+%E8%99%9A%E5%87%89" },
+      { id: "cp-nickname", title: "古泉神助攻：“连春日都还没叫过‘小春’呢”", bg: "linear-gradient(135deg,#2c6b74,#448f99)", source: "《直觉》七大不可思议延长赛", bookId: "vol-12", quote: "「既然自己还没有用昵称叫春日，就不能用昵称叫其他的女性。」", desc: "阿虚脑内模拟当面叫春日「小春」直接脸红破防的名场面。", videoUrl: "https://search.bilibili.com/all?keyword=%E5%87%89%E5%AE%AB%E6%98%A5%E6%97%A5%E7%9A%84%E7%9B%B4%E8%A7%89+%E5%B0%8F%E6%98%A5" },
+      { id: "cp-tanabata", title: "三年前的七夕之夜 · 操场地上画", bg: "linear-gradient(135deg,#3d6b8e,#5f8fb3)", source: "《烦闷》竹叶狂想曲", bookId: "vol-03", quote: "“我在这里。”——两人的宿命起点。", desc: "阿虚穿越回三年前的七夕，陪国中春日一起在东中操场画满巨大文字。", videoUrl: "https://search.bilibili.com/all?keyword=%E7%AB%B9%E5%8F%B6%E7%8B%82%E6%83%B3%E6%9B%B2+%E9%98%BF%E8%99%9A+%E6%98%A5%E6%97%A5" }
+    ];
+
+    const TIMELINE_EVENTS = [
+      { era: "国中前史", title: "雨天里的国中往事", story: "《Rainy Day》", volId: "short-rainy-day" },
+      { era: "高一 · 4～5月", title: "SOS 团成立与封闭空间之吻", story: "《凉宫春日的忧郁》", volId: "vol-01" },
+      { era: "高一 · 6～7月", title: "棒球、神秘讯号与七夕穿越", story: "《凉宫春日的烦闷》", volId: "vol-03" },
+      { era: "高一 · 8月", title: "孤岛推理与漫无止境的八月", story: "《凉宫春日的暴走》", volId: "vol-05" },
+      { era: "高一 · 10～11月", title: "文化祭电影与 Live Alive", story: "《叹息》(2卷) / 《动摇》(6卷)", volId: "vol-02" },
+      { era: "高一 · 12月", title: "长发春日相认与医院陪睡", story: "《凉宫春日的消失》", volId: "vol-04" },
+      { era: "高一 · 2～3月", title: "校园宝藏与文艺部社刊", story: "《阴谋》(7卷) → 《愤慨》(8卷)", volId: "vol-07" },
+      { era: "高二 · 4月", title: "双线世界与未来大学微笑", story: "《分裂》(9卷) → 《惊愕》(10-11卷)", volId: "vol-09" },
+      { era: "高二 · 5月～最新", title: "小春昵称回 & 多重异世界剧场", story: "《直觉》(12卷) → 《剧场》(13卷)", volId: "vol-13" }
+    ];
+
+    const DB_NAME = "HaruhiMobileWorkbenchDB", STORE_BOOKS = "books", LS_KEY = "haruhi_gh_state_v1";
+    const DEFAULT_STATE = { prefs: { theme: "sepia", font: "serif", size: 18, lh: 1.88, indent: "2em" }, statuses: {}, progress: {}, bookmarks: {}, customBooks: [], customMoments: [], lastOpenedId: null };
+    let appState = loadState(), dbMeta = {}, dbPromise = null;
+
+    function loadState() {
+      try { const r = localStorage.getItem(LS_KEY); return r ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(r) } : structuredClone(DEFAULT_STATE); }
+      catch { return structuredClone(DEFAULT_STATE); }
+    }
+    function saveState() { try { localStorage.setItem(LS_KEY, JSON.stringify(appState)); } catch {} }
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE_BOOKS)) req.result.createObjectStore(STORE_BOOKS, { keyPath: "id" }); };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+      return dbPromise;
+    }
+    async function dbPut(rec) { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(STORE_BOOKS, "readwrite"); tx.objectStore(STORE_BOOKS).put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+    async function dbGet(id) { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(STORE_BOOKS, "readonly"); const r = tx.objectStore(STORE_BOOKS).get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); }
+    async function dbAllMeta() {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_BOOKS, "readonly");
+        const r = tx.objectStore(STORE_BOOKS).getAll();
+        r.onsuccess = () => { const m = {}; for (const x of r.result || []) m[x.id] = { chapterCount: x.chapters.length, charCount: x.charCount }; res(m); };
+        r.onerror = () => rej(r.error);
+      });
+    }
+
+    // Parsers (TXT / EPUB / DOCX)
+    function decodeBuf(buf) {
+      const b = new Uint8Array(buf);
+      if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return new TextDecoder("utf-8").decode(b.subarray(3));
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(b); }
+      catch { try { return new TextDecoder("gb18030").decode(b); } catch { return new TextDecoder("utf-8").decode(b); } }
+    }
+    function splitTxt(raw, title) {
+      const lines = raw.replace(/\r\n?/g, "\n").replace(/\u3000+/g, " ").split("\n");
+      const chRe = /^(?:第[一二三四五六七八九十百千万零〇\d]+[章节卷回话幕节]|序章|序曲|终章|尾声|后记|番外|Chapter\s*\d+)/i;
+      const chs = []; let curT = title, curP = [];
+      const flush = () => { const ps = curP.map(s => s.trim()).filter(Boolean); if (ps.length) chs.push({ title: curT, paragraphs: ps }); };
+      for (const l of lines) { const t = l.trim(); if (!t) continue; if (t.length <= 40 && chRe.test(t)) { flush(); curT = t; curP = []; } else curP.push(t); }
+      flush();
+      return chs.length ? chs : [{ title, paragraphs: ["（无内容）"] }];
+    }
+    async function unzipMap(buf) {
+      const view = new DataView(buf), bytes = new Uint8Array(buf);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      if (eocd === -1) throw new Error("文件格式无效");
+      const cnt = view.getUint16(eocd + 10, true), cdOff = view.getUint32(eocd + 16, true), dec = new TextDecoder("utf-8"), map = new Map();
+      let ptr = cdOff;
+      for (let i = 0; i < cnt; i++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true), cSize = view.getUint32(ptr + 20, true), nLen = view.getUint16(ptr + 28, true), eLen = view.getUint16(ptr + 30, true), cmLen = view.getUint16(ptr + 32, true), lhOff = view.getUint32(ptr + 42, true);
+        const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen)); ptr += 46 + nLen + eLen + cmLen;
+        if (name.endsWith("/")) continue;
+        const lhN = view.getUint16(lhOff + 26, true), lhE = view.getUint16(lhOff + 28, true), start = lhOff + 30 + lhN + lhE;
+        map.set(name, { method, data: bytes.subarray(start, start + cSize) });
+      }
+      async function readText(p) {
+        const norm = p.replace(/^\/+/, ""); const ent = map.get(norm) || map.get(decodeURIComponent(norm));
+        if (!ent) return null;
+        let d = ent.data;
+        if (ent.method === 8) {
+          const ds = new DecompressionStream("deflate-raw"); const w = ds.writable.getWriter(); w.write(ent.data); w.close();
+          d = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        }
+        return decodeBuf(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+      }
+      return { readText };
+    }
+    async function parseAnyFile(file) {
+      const lower = file.name.toLowerCase();
+      const baseTitle = file.name.replace(/\.(epub|docx|txt|md)$/i, "");
+      if (lower.endsWith(".docx")) {
+        const zip = await unzipMap(await file.arrayBuffer());
+        const xml = await zip.readText("word/document.xml");
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        const paras = Array.from(doc.getElementsByTagName("w:p")).map(p => p.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+        return { title: baseTitle, chapters: [{ title: baseTitle, paragraphs: paras }] };
+      }
+      if (lower.endsWith(".epub")) {
+        const zip = await unzipMap(await file.arrayBuffer());
+        const parser = new DOMParser();
+        const cDoc = parser.parseFromString(await zip.readText("META-INF/container.xml"), "application/xml");
+        const opfPath = cDoc.querySelector("rootfile")?.getAttribute("full-path");
+        const opfDoc = parser.parseFromString(await zip.readText(opfPath), "application/xml");
+        const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || baseTitle;
+        const manifest = new Map();
+        opfDoc.querySelectorAll("manifest item").forEach(i => manifest.set(i.getAttribute("id"), i.getAttribute("href")));
+        const baseParts = opfPath.split("/").slice(0, -1);
+        const chs = []; let idx = 0;
+        for (const ref of opfDoc.querySelectorAll("spine itemref")) {
+          const href = manifest.get(ref.getAttribute("idref")); if (!href) continue;
+          const pArr = [...baseParts];
+          for (const seg of href.split("#")[0].split("/")) { if (!seg || seg === ".") continue; if (seg === "..") pArr.pop(); else pArr.push(seg); }
+          const html = await zip.readText(pArr.join("/")); if (!html) continue;
+          const doc = parser.parseFromString(html, "text/html");
+          doc.querySelectorAll("script,style,svg,rt,rp").forEach(e => e.remove());
+          const paras = Array.from(doc.querySelectorAll("p,div.p,li")).map(e => e.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+          if (paras.join("").length < 20) continue;
+          idx++;
+          const h = doc.querySelector("h1,h2,h3")?.textContent?.trim();
+          chs.push({ title: (h && h.length <= 40) ? h : `第 ${idx} 节`, paragraphs: paras });
+        }
+        return { title, chapters: chs };
+      }
+      return { title: baseTitle, chapters: splitTxt(decodeBuf(await file.arrayBuffer()), baseTitle) };
+    }
+
+    let currentCat = "all", activeBook = null, activeCh = 0, scrollTimer = null;
+    function getAllBooks() { return [...CATALOG, ...(appState.customBooks || []).map((b, i) => ({ id: b.id, cat: "short", vol: 30 + i, chronoOrder: 100 + i, char: "外", color: "#52525b", title: b.title, jp: "自定义导入", year: "本地", type: "扩展", era: "自定义", summary: "你导入的电子书。" }))]; }
+    function getBook(id) { return getAllBooks().find(b => b.id === id); }
+    function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function toast(m) { const e = document.getElementById("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2400); }
+
+    function refreshAll() {
+      const all = getAllBooks();
+      const impCount = Object.keys(dbMeta).length;
+      const doneCount = all.filter(b => appState.statuses[b.id] === "done").length;
+      const readCount = all.filter(b => appState.statuses[b.id] === "reading").length;
+      let ratio = 0;
+      for (const b of all) { if (appState.statuses[b.id] === "done") ratio += 1; else if (appState.progress[b.id]) ratio += Math.min(0.99, appState.progress[b.id].overallRatio || 0); }
+      const pct = Math.round((ratio / all.length) * 100);
+      document.getElementById("stat-imported").textContent = impCount;
+      document.getElementById("stat-reading").textContent = readCount;
+      document.getElementById("stat-done").textContent = doneCount;
+      document.getElementById("overall-pct-label").textContent = `${pct}%（${doneCount} / ${all.length}）`;
+      document.getElementById("overall-progress-fill").style.width = `${pct}%`;
+
+      const lastId = appState.lastOpenedId;
+      if (lastId && dbMeta[lastId] && getBook(lastId)) {
+        const b = getBook(lastId), p = appState.progress[lastId];
+        document.getElementById("hero-eyebrow").textContent = `● 上次读到这里 · ${Math.round((p?.overallRatio || 0) * 100)}%`;
+        document.getElementById("hero-title").textContent = `${b.title} — ${p?.chapterTitle || "第 1 节"}`;
+        document.getElementById("hero-snippet").textContent = p?.lastSnippet ? `“${p.lastSnippet}”` : "点击下方按钮一秒回到断点。";
+        document.getElementById("btn-hero-primary").textContent = "继续上次阅读 →";
+        document.getElementById("btn-hero-primary").onclick = () => openReader(lastId);
+      } else {
+        document.getElementById("btn-hero-primary").onclick = () => document.getElementById("global-file-input").click();
+      }
+
+      // Library
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const sort = document.getElementById("sort-select").value;
+      let list = all.filter(b => (currentCat === "all" || b.cat === currentCat) && (!q || `${b.title}${b.summary}${b.era}`.toLowerCase().includes(q)));
+      if (sort === "chrono") list.sort((a, b) => a.chronoOrder - b.chronoOrder);
+      else if (sort === "recent") list.sort((a, b) => (appState.progress[b.id]?.updatedAt || 0) - (appState.progress[a.id]?.updatedAt || 0));
+      else list.sort((a, b) => a.vol - b.vol);
+
+      document.getElementById("books-grid").innerHTML = list.map(b => {
+        const meta = dbMeta[b.id], st = appState.statuses[b.id] || "unread", p = appState.progress[b.id];
+        const bpct = st === "done" ? 100 : (p ? Math.min(99, Math.round((p.overallRatio || 0) * 100)) : 0);
+        return `
+          <div class="book-card ${st === "done" ? "is-done" : (st === "reading" ? "is-reading" : "")}">
+            <div class="book-top">
+              <div class="book-spine" style="background:${b.color};"><span class="vol-num">${b.cat === "main" ? "VOL." + String(b.vol).padStart(2, "0") : "EXT"}</span><span class="vol-char">${b.char}</span></div>
+              <div class="book-meta">
+                <div class="book-title">${esc(b.title)}</div>
+                <div class="book-jp">${esc(b.jp)} · ${b.era}</div>
+                <div class="book-tags">
+                  ${meta ? `<span class="tag tag-imported">已导入 · ${meta.chapterCount}节</span>` : `<span class="tag">待导入</span>`}
+                  ${st === "done" ? `<span class="tag tag-status-done">✓ 已读完</span>` : (st === "reading" ? `<span class="tag tag-status-reading">在读 ${bpct}%</span>` : "")}
+                </div>
+              </div>
+            </div>
+            <div class="book-summary">${esc(b.summary)}</div>
+            ${p && st !== "done" ? `<div class="where-left-box"><strong>看到：</strong>${esc(p.chapterTitle)}（${bpct}%）</div>` : ""}
+            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill ${st === "done" ? "done" : ""}" style="width:${bpct}%"></div></div><span>${bpct}%</span></div>
+            <div class="book-actions">
+              <button class="btn btn-ghost btn-sm" data-act="toggle-done" data-id="${b.id}">${st === "done" ? "取消已读" : "标为已读"}</button>
+              ${meta
+                ? `<button class="btn btn-primary btn-sm" data-act="read" data-id="${b.id}">${st === "reading" ? "继续阅读" : "开始阅读"}</button>`
+                : `<button class="btn btn-secondary btn-sm" data-act="import-for" data-id="${b.id}">导入本卷</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // CP Sanctuary
+      const moments = [...KYON_HARUHI_MOMENTS, ...(appState.customMoments || [])];
+      document.getElementById("moments-grid").innerHTML = moments.map(m => `
+        <article class="moment-card">
+          <div class="moment-banner" style="background:${m.bg || "linear-gradient(135deg,#8f2d38,#c74b68)"};">
+            <div><div style="font-size:11px;opacity:0.85;">${esc(m.source || "我的虚凉收藏")}</div><h3 style="font-size:16px;margin-top:3px;">${esc(m.title)}</h3></div>
+            <span style="font-size:18px;">💖</span>
+          </div>
+          <div class="moment-body">
+            ${m.quote ? `<div class="moment-quote">${esc(m.quote)}</div>` : ""}
+            ${m.desc ? `<p class="moment-desc">${esc(m.desc)}</p>` : ""}
+            <div class="moment-actions">
+              ${m.bookId && dbMeta[m.bookId] ? `<button class="btn btn-rose btn-sm" data-act="read" data-id="${m.bookId}">📖 打开原著</button>` : ""}
+              ${m.videoUrl ? `<a class="btn btn-secondary btn-sm" href="${esc(m.videoUrl)}" target="_blank" rel="noopener">▶ B 站看名场面</a>` : ""}
+              ${m.isCustom ? `<button class="btn btn-ghost btn-sm" style="margin-left:auto;color:var(--accent);" data-del-m="${m.id}">删除</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      // Progress
+      const recent = all.filter(b => appState.progress[b.id]).sort((a, b) => (appState.progress[b.id].updatedAt || 0) - (appState.progress[a.id].updatedAt || 0));
+      document.getElementById("recent-list").innerHTML = !recent.length
+        ? `<div class="card" style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">导入电子书开始阅读后，这里会精确显示你看到哪一章、哪一段。</div>`
+        : recent.map(b => {
+            const p = appState.progress[b.id], st = appState.statuses[b.id] || "reading", bp = st === "done" ? 100 : Math.round((p.overallRatio || 0) * 100);
+            return `<div class="recent-row"><div><strong>${esc(b.title)}</strong> <span class="tag">${bp}%</span><div style="font-size:12.5px;color:var(--accent);margin-top:3px;">看到：${esc(p.chapterTitle)}</div>${p.lastSnippet ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">“${esc(p.lastSnippet)}”</div>` : ""}</div><button class="btn btn-primary btn-sm" data-act="read" data-id="${b.id}">直达断点 →</button></div>`;
+          }).join("");
+
+      document.getElementById("roadmap-grid").innerHTML = all.map(b => {
+        const st = appState.statuses[b.id] || "unread", p = appState.progress[b.id], bp = st === "done" ? 100 : (p ? Math.round((p.overallRatio || 0) * 100) : 0);
+        return `<button class="roadmap-tile ${st}" data-act="${dbMeta[b.id] ? "read" : "toggle-done"}" data-id="${b.id}"><div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;"><span>${b.cat === "main" ? "第" + b.vol + "卷" : "短篇"}</span><strong>${st === "done" ? "✓" : bp + "%"}</strong></div><div style="font-size:13px;font-weight:700;">${esc(b.title)}</div><div class="progress-bar" style="height:4px;margin-top:auto;"><div class="progress-fill ${st === "done" ? "done" : ""}" style="width:${bp}%"></div></div></button>`;
+      }).join("");
+
+      // Timeline
+      document.getElementById("timeline-list").innerHTML = TIMELINE_EVENTS.map(ev => {
+        const st = appState.statuses[ev.volId] || "unread";
+        return `<div class="timeline-item ${st === "done" ? "done" : ""}"><div><div style="font-size:12px;font-weight:700;color:${st === "done" ? "var(--green)" : "var(--accent)"};">${ev.era}</div><div style="font-size:15px;font-weight:700;">${ev.title}</div><div style="font-size:12.5px;color:var(--text-muted);">${ev.story}</div></div><button class="btn btn-secondary btn-sm" data-act="${dbMeta[ev.volId] ? "read" : "import-for"}" data-id="${ev.volId}">${dbMeta[ev.volId] ? "阅读" : "导入"}</button></div>`;
+      }).join("");
+    }
+
+    function applyPrefs() {
+      const p = appState.prefs, rv = document.getElementById("reader-view");
+      rv.dataset.theme = p.theme;
+      rv.style.setProperty("--r-font", { serif: "var(--font-serif)", sans: "var(--font-sans)", kai: "var(--font-kai)" }[p.font] || "var(--font-serif)");
+      rv.style.setProperty("--r-size", p.size + "px");
+      rv.style.setProperty("--r-lh", String(p.lh));
+      rv.style.setProperty("--r-indent", p.indent);
+      document.getElementById("range-size").value = p.size; document.getElementById("val-size").textContent = p.size + "px";
+      document.getElementById("range-lh").value = p.lh; document.getElementById("val-lh").textContent = Number(p.lh).toFixed(2);
+      document.querySelectorAll("[data-set-theme]").forEach(e => e.classList.toggle("active", e.dataset.setTheme === p.theme));
+      document.querySelectorAll("[data-set-font]").forEach(e => e.classList.toggle("active", e.dataset.setFont === p.font));
+      document.querySelectorAll("[data-set-indent]").forEach(e => e.classList.toggle("active", e.dataset.setIndent === p.indent));
+    }
+
+    async function openReader(id) {
+      const rec = await dbGet(id);
+      if (!rec) { toast("请先导入本卷本地电子书"); return; }
+      activeBook = rec; appState.lastOpenedId = id;
+      if (!appState.statuses[id] || appState.statuses[id] === "unread") appState.statuses[id] = "reading";
+      saveState();
+      const saved = appState.progress[id];
+      activeCh = Math.min(saved?.chapterIndex || 0, rec.chapters.length - 1);
+      applyPrefs();
+      document.getElementById("r-book-name").textContent = rec.title;
+      document.getElementById("reader-view").classList.add("open");
+      document.body.style.overflow = "hidden";
+      renderCh(activeCh, saved?.chapterIndex === activeCh ? saved.scrollRatio : 0, saved?.chapterIndex === activeCh && saved?.paragraphIndex > 2 ? saved.paragraphIndex : -1);
+      renderBookmarks();
+    }
+
+    function renderCh(idx, ratio = 0, resumeP = -1) {
+      activeCh = Math.max(0, Math.min(idx, activeBook.chapters.length - 1));
+      const ch = activeBook.chapters[activeCh];
+      document.getElementById("r-ch-counter").textContent = `${activeCh + 1} / ${activeBook.chapters.length}`;
+      document.getElementById("r-prev-ch").disabled = activeCh === 0;
+      document.getElementById("r-next-ch").disabled = activeCh === activeBook.chapters.length - 1;
+      const html = [`<h1>${esc(ch.title)}</h1>`];
+      ch.paragraphs.forEach((p, i) => { if (i === resumeP) html.push(`<div class="resume-marker" id="resume-marker">上次读到这里</div>`); html.push(`<p data-pidx="${i}">${esc(p)}</p>`); });
+      document.getElementById("r-article").innerHTML = html.join("");
+      const body = document.getElementById("r-body");
+      requestAnimationFrame(() => {
+        const m = document.getElementById("resume-marker");
+        body.scrollTop = m ? Math.max(0, m.offsetTop - 80) : Math.round(Math.max(1, body.scrollHeight - body.clientHeight) * (ratio || 0));
+        saveProgress();
+      });
+      document.getElementById("toc-list").innerHTML = activeBook.chapters.map((c, i) => `<button class="toc-item ${i === activeCh ? "active" : ""}" data-jch="${i}"><span>${esc(c.title)}</span><span>${i + 1}</span></button>`).join("");
+    }
+
+    function saveProgress() {
+      if (!activeBook) return;
+      const body = document.getElementById("r-body");
+      const maxS = Math.max(1, body.scrollHeight - body.clientHeight);
+      const chR = Math.min(1, Math.max(0, body.scrollTop / maxS));
+      const overall = (activeCh + chR) / activeBook.chapters.length;
+      document.getElementById("r-progress-inner").style.width = `${Math.round(overall * 100)}%`;
+      const ch = activeBook.chapters[activeCh];
+      document.getElementById("r-chapter-name").textContent = `${ch.title} · ${Math.round(overall * 100)}%`;
+      const ps = document.querySelectorAll("#r-article p[data-pidx]");
+      let pIdx = 0, txt = "";
+      for (const el of ps) { if (el.offsetTop <= body.scrollTop + 85) { pIdx = Number(el.dataset.pidx); txt = el.textContent || ""; } else break; }
+      appState.progress[activeBook.id] = { chapterIndex: activeCh, chapterTitle: ch.title, paragraphIndex: pIdx, lastSnippet: txt.trim().slice(0, 40), scrollRatio: chR, overallRatio: overall, updatedAt: Date.now() };
+      if (overall >= 0.98) appState.statuses[activeBook.id] = "done";
+      saveState();
+    }
+
+    function renderBookmarks() {
+      const list = appState.bookmarks[activeBook.id] || [];
+      document.getElementById("bookmarks-list").innerHTML = !list.length ? `<div style="padding:20px;text-align:center;font-size:12px;color:var(--r-muted);">暂无书签</div>` : list.map(b => `<div style="padding:9px;border-radius:8px;background:var(--r-surface);margin-bottom:7px;"><div style="display:flex;justify-content:space-between;"><button style="font-weight:700;font-size:12.5px;" data-bmj="${b.id}">${esc(b.chapterTitle)}</button><button style="font-size:11.5px;" data-bmd="${b.id}">删</button></div><div style="font-size:11.5px;color:var(--r-muted);margin-top:3px;">${esc(b.excerpt)}</div></div>`).join("");
+    }
+
+    let forcedImportId = null;
+    async function importFiles(files) {
+      let ok = 0;
+      for (const f of Array.from(files || [])) {
+        try {
+          const parsed = await parseAnyFile(f);
+          let tid = forcedImportId;
+          if (!tid) {
+            const hay = `${f.name} ${parsed.title}`.toLowerCase();
+            const found = CATALOG.find(v => v.keywords.some(k => hay.includes(k.toLowerCase())));
+            tid = found ? found.id : ("custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5));
+            if (!found) { appState.customBooks.push({ id: tid, title: parsed.title }); saveState(); }
+          }
+          const charCount = parsed.chapters.reduce((s, c) => s + c.paragraphs.join("").length, 0);
+          await dbPut({ id: tid, title: getBook(tid)?.title || parsed.title, chapters: parsed.chapters, charCount });
+          dbMeta[tid] = { chapterCount: parsed.chapters.length, charCount };
+          ok++;
+        } catch (err) { toast(`导入失败：${err.message}`); }
+      }
+      forcedImportId = null;
+      if (ok) { refreshAll(); toast(`成功导入 ${ok} 本到本机离线书库！`); }
+    }
+
+    function closeDrawers() { ["drawer-toc", "drawer-bookmarks", "drawer-settings"].forEach(id => document.getElementById(id).classList.remove("open")); }
+    function toggleDrawer(id) { const el = document.getElementById(id); const o = el.classList.contains("open"); closeDrawers(); if (!o) el.classList.add("open"); }
+
+    function bind() {
+      document.querySelectorAll(".nav-tab").forEach(t => t.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(x => x.classList.toggle("active", x === t));
+        ["library", "cp", "progress", "timeline"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== t.dataset.view));
+      }));
+      document.getElementById("btn-hero-cp").onclick = () => document.querySelector('[data-view="cp"]').click();
+      document.getElementById("search-input").addEventListener("input", refreshAll);
+      document.getElementById("sort-select").addEventListener("change", refreshAll);
+      document.querySelectorAll("[data-cat]").forEach(p => p.addEventListener("click", () => { currentCat = p.dataset.cat; document.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("active", x === p)); refreshAll(); }));
+
+      const gi = document.getElementById("global-file-input");
+      document.getElementById("btn-import-top").onclick = () => { forcedImportId = null; gi.click(); };
+      gi.addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
+
+      document.addEventListener("click", e => {
+        const delM = e.target.closest("[data-del-m]")?.dataset.delM;
+        if (delM) { appState.customMoments = appState.customMoments.filter(x => x.id !== delM); saveState(); refreshAll(); return; }
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const { act, id } = btn.dataset;
+        if (act === "read") openReader(id);
+        else if (act === "import-for") { forcedImportId = id; gi.click(); }
+        else if (act === "toggle-done") { appState.statuses[id] = appState.statuses[id] === "done" ? "unread" : "done"; saveState(); refreshAll(); }
+      });
+
+      document.getElementById("btn-add-custom-sugar").onclick = () => document.getElementById("sugar-modal").classList.add("open");
+      document.getElementById("btn-save-sugar").onclick = () => {
+        const title = document.getElementById("sm-title").value.trim(); if (!title) return;
+        appState.customMoments.unshift({ id: "cm-" + Date.now(), title, quote: document.getElementById("sm-quote").value.trim(), videoUrl: document.getElementById("sm-video").value.trim(), isCustom: true });
+        saveState(); document.getElementById("sugar-modal").classList.remove("open"); refreshAll(); toast("已收藏！");
+      };
+      document.getElementById("btn-backup").onclick = () => document.getElementById("backup-modal").classList.add("open");
+      document.getElementById("btn-export-json").onclick = () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "haruhi-progress.json"; a.click();
+      };
+      document.getElementById("btn-import-json").onclick = () => document.getElementById("json-file-input").click();
+      document.getElementById("json-file-input").addEventListener("change", async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { appState = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(await f.text()) }; saveState(); refreshAll(); document.getElementById("backup-modal").classList.remove("open"); toast("恢复成功"); } catch { toast("JSON 无效"); }
+      });
+
+      document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.remove("open")));
+      document.getElementById("r-btn-back").onclick = () => { saveProgress(); closeDrawers(); document.getElementById("reader-view").classList.remove("open"); document.body.style.overflow = ""; refreshAll(); };
+      document.getElementById("r-btn-toc").onclick = () => toggleDrawer("drawer-toc");
+      document.getElementById("r-btn-bookmark").onclick = () => toggleDrawer("drawer-bookmarks");
+      document.getElementById("r-btn-settings").onclick = () => toggleDrawer("drawer-settings");
+      document.getElementById("close-toc").onclick = closeDrawers;
+      document.getElementById("close-bookmarks").onclick = closeDrawers;
+      document.getElementById("close-settings").onclick = closeDrawers;
+      document.getElementById("r-btn-mark-done").onclick = () => { if (!activeBook) return; appState.statuses[activeBook.id] = "done"; saveState(); toast("已标记为读完！"); };
+      document.getElementById("r-prev-ch").onclick = () => renderCh(activeCh - 1, 0);
+      document.getElementById("r-next-ch").onclick = () => renderCh(activeCh + 1, 0);
+      document.getElementById("r-body").addEventListener("scroll", () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(saveProgress, 280); });
+      document.getElementById("toc-list").addEventListener("click", e => { const b = e.target.closest("[data-jch]"); if (b) { renderCh(Number(b.dataset.jch), 0); closeDrawers(); } });
+      document.getElementById("btn-add-bookmark").onclick = () => {
+        if (!activeBook) return;
+        saveProgress();
+        const p = appState.progress[activeBook.id];
+        const list = appState.bookmarks[activeBook.id] || [];
+        list.unshift({ id: "bm-" + Date.now(), chapterIndex: p.chapterIndex, chapterTitle: p.chapterTitle, scrollRatio: p.scrollRatio, excerpt: p.lastSnippet });
+        appState.bookmarks[activeBook.id] = list; saveState(); renderBookmarks(); toast("已添加书签");
+      };
+      document.getElementById("bookmarks-list").addEventListener("click", e => {
+        const j = e.target.closest("[data-bmj]")?.dataset.bmj, d = e.target.closest("[data-bmd]")?.dataset.bmd;
+        const list = appState.bookmarks[activeBook.id] || [];
+        if (j) { const bm = list.find(x => x.id === j); if (bm) { renderCh(bm.chapterIndex, bm.scrollRatio); closeDrawers(); } }
+        else if (d) { appState.bookmarks[activeBook.id] = list.filter(x => x.id !== d); saveState(); renderBookmarks(); }
+      });
+      document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => { appState.prefs.theme = b.dataset.setTheme; saveState(); applyPrefs(); }));
+      document.querySelectorAll("[data-set-font]").forEach(b => b.addEventListener("click", () => { appState.prefs.font = b.dataset.setFont; saveState(); applyPrefs(); }));
+      document.querySelectorAll("[data-set-indent]").forEach(b => b.addEventListener("click", () => { appState.prefs.indent = b.dataset.setIndent; saveState(); applyPrefs(); }));
+      document.getElementById("range-size").addEventListener("input", e => { appState.prefs.size = Number(e.target.value); saveState(); applyPrefs(); });
+      document.getElementById("range-lh").addEventListener("input", e => { appState.prefs.lh = Number(e.target.value); saveState(); applyPrefs(); });
+    }
+
+    (async () => { bind(); dbMeta = await dbAllMeta(); refreshAll(); })();
+  </script>
+</body>
+</html>
